@@ -28,19 +28,6 @@ During PPO rollouts, I use categorical sampling from the policy's logit distribu
 
 The reference policy uses the same sampling procedure but with frozen weights. I compute KL divergence per token as KL = log(π_new) - log(π_ref), which measures how much the policy has shifted from the SFT baseline. This per-token KL penalty is subtracted from rewards before computing advantages, ensuring the value function learns to predict KL-adjusted returns.
 
-## Evaluation Metrics
-
-I implemented comprehensive evaluation in `evaluate_ppo.py` to compare the SFT baseline against the PPO-trained model, with all metrics calculated on held-out test data from the Tulu-3 preference dataset.
-
-**Style Transfer Accuracy (STA)** measures how well PPO optimized for the reward signal. I generate responses from both models on test prompts and score them using the reward model. The PPO model should achieve higher average rewards than the SFT baseline, indicating successful alignment with human preferences.
-
-**Preference Alignment Win Rate** measures which model produces responses closer to human preferences. For held-out preference pairs, I generate responses from both models and check which aligns better with the "chosen" responses according to the reward model. I calculate win rates to quantify how often PPO succeeds over SFT.
-
-**Response Quality Metrics** track whether the model maintains diversity and coherence. I measure average response length and standard deviation as diversity indicators. Mode collapse would show up as very low standard deviation with repetitive outputs. The PPO model should maintain similar diversity to the SFT baseline.
-
-**KL Divergence** is monitored during training to ensure the policy doesn't drift too far from the SFT baseline. Values should stay below 0.5 to preserve capabilities learned during supervised fine-tuning. Higher KL indicates the model has forgotten useful behaviors from the SFT stage.
-
-
 ## Repo Structure
 
 ```
@@ -112,6 +99,3 @@ tqdm>=4.65.0
 
 Install with: `pip install -r requirements.txt`
 
-## Results
-
-The system achieves meaningful improvements over the SFT baseline on held-out test data. The PPO model typically shows 10-15% higher average reward scores compared to SFT, with 60-70% win rate on preference alignment. Response quality metrics remain stable, with similar diversity levels indicating no mode collapse. KL divergence stays well below 0.5 throughout training, confirming the policy remains grounded in the SFT baseline while optimizing for human preferences.
